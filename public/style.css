@@ -200,3 +200,62 @@ table.det td.id{white-space:nowrap;color:var(--muted);width:4.5rem}
   .advice,table.det tr{break-inside:avoid}
   .bar,.bar>i,.badge,.hero-pct{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---- v2: voce, idoneità, carta intestata, mensili ---- */
+.ta-wrap{position:relative}
+.ta-wrap textarea{padding-right:3.2rem}
+.mic{position:absolute;right:.45rem;top:.45rem;width:38px;height:38px;border-radius:50%;border:1px solid #cfd4da;background:#fff;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.mic:hover{background:#f3f4f6}
+.mic.rec{background:var(--accent);border-color:var(--accent);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,38,28,.45)}70%{box-shadow:0 0 0 10px rgba(217,38,28,0)}100%{box-shadow:0 0 0 0 rgba(217,38,28,0)}}
+@media (prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.voice-msg{min-height:1.2em;margin:.2rem 0 0}
+.dlg.wide{max-width:760px}
+.dlg .tablewrap{max-height:42vh;overflow:auto}
+.dlg textarea{min-height:110px}
+.btn svg{flex:none}
+.explain{margin:0;padding-left:1.2rem;font-size:.93rem;display:grid;gap:.45rem}
+.explain ul{margin:.3rem 0 0;padding-left:1.1rem}
+.sec-h{font-size:1.1rem;margin:1.6rem 0 .3rem}
+.jumps{margin:.2rem 0 0}
+.radios{display:grid;gap:.5rem}
+.radio{display:flex;gap:.7rem;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:.65rem .8rem;cursor:pointer}
+.radio input{margin-top:.35rem;width:18px;height:18px;flex:none}
+.radio:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.bands{display:grid;gap:.6rem}
+.band-row{display:grid;grid-template-columns:7rem 1fr 13rem;gap:.7rem;align-items:end;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:.7rem}
+.band-from{align-self:center}
+select{font:inherit;padding:.55rem .6rem;border:1px solid #cfd4da;border-radius:8px;background:#fff;color:var(--ink);min-height:42px;width:100%}
+input[type=file]{font:inherit;font-size:.85rem;width:100%}
+.lh-prev{margin-top:.8rem;border:1px dashed #b8bec6;border-radius:var(--r);background:#fff;padding:1rem}
+.lh-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-bottom:.7rem;margin-bottom:.8rem;border-bottom:3px solid var(--ink)}
+.lh-head.dark{background:#111;color:#fff;padding:.9rem 1rem;margin:-2rem -2rem 1rem;border-bottom:3px solid var(--accent)}
+.lh-prev .lh-head.dark{margin:-1rem -1rem .8rem}
+.lh-logo{display:block;max-height:64px;max-width:60%;width:auto;height:auto}
+.lh-logo.lh-verticale{max-height:84px}
+.lh-logo.lh-icona{max-height:56px}
+.lh-tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;text-align:right;color:var(--muted);font-weight:700;line-height:1.35}
+.lh-head.dark .lh-tag{color:#ddd}
+.lh-body{padding:1rem 0;text-align:center}
+.lh-foot{margin-top:.8rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.78rem;color:#444;text-align:center}
+.rep-head h1{margin-top:0}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;margin:1rem 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:.7rem .9rem;display:flex;flex-direction:column}
+.kpi b{font-family:var(--serif);font-size:1.7rem;line-height:1.1}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+table.mt{width:100%;border-collapse:collapse;font-size:.9rem}
+table.mt th{text-align:left;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:.55rem .7rem;border-bottom:1px solid var(--line);background:#fafafa;white-space:nowrap}
+table.mt td{padding:.5rem .7rem;border-bottom:1px solid #f0f1f3;vertical-align:top}
+table.dict td select,table.dict td input[type=text]{min-height:36px;padding:.3rem .5rem;font-size:.9rem}
+table.dict td:first-child{width:2rem}
+@media (max-width:760px){
+  .band-row{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .lh-head.dark{margin:-1rem -1rem 1rem}
+  .nav a{padding:.4rem .45rem;font-size:.84rem}
+}
+@media print{.lh-head.dark{margin:0 0 1rem;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lh-logo{max-height:56px}.lh-foot{margin-top:1.2rem}}
+[hidden]{display:none!important}
+.nav a{white-space:nowrap}
+@media (max-width:760px){.nav{width:100%;overflow-x:auto;gap:.1rem;padding-bottom:.1rem}.topbar-in{gap:.4rem}}
