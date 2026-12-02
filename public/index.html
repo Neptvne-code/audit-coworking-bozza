@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d9261c">
+<meta name="robots" content="noindex">
+<title>Audit Coworking Partner · bozza</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d9261c'/%3E%3Cpath d='M9 17l5 5 9-12' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true"></span><span>Audit Coworking Partner</span><span class="draft-pill">bozza</span></a>
+    <nav class="nav" aria-label="Navigazione principale">
+      <a href="#/" data-nav="home">Classifica</a>
+      <a href="#/nuovo" data-nav="audit">Nuovo audit</a>
+      <a href="#/impostazioni" data-nav="settings">Impostazioni</a>
+    </nav>
+  </div>
+  <div class="statusline"><div class="statusline-in"><span id="saveStatus">I dati restano solo su questo dispositivo</span></div></div>
+</header>
+<main id="app" class="wrap" tabindex="-1"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" class="dlg"></dialog>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<noscript><p style="padding:2rem">Questa app richiede JavaScript.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
