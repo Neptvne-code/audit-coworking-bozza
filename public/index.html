@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#d9261c">
+<meta name="color-scheme" content="light dark">
+<script>
+(function(){try{var k='auditCoworking.theme',t=localStorage.getItem(k);if(t!=='chiaro'&&t!=='scuro'&&t!=='auto')t='chiaro';var d=t==='scuro'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'scuro':'chiaro');document.documentElement.setAttribute('data-theme-pref',t);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();
+</script>
 <meta name="robots" content="noindex">
 <title>Audit Coworking Partner · bozza</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d9261c'/%3E%3Cpath d='M9 17l5 5 9-12' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -13,12 +17,19 @@
 <header class="topbar" id="topbar">
   <div class="topbar-in">
     <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true"></span><span>Audit Coworking Partner</span><span class="draft-pill">bozza</span></a>
+    <div class="top-actions">
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Cambia tema" title="Cambia tema">
+        <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M18.4 5.6l-1.1 1.1M6.7 17.3l-1.1 1.1"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M16.8 13.4A6.2 6.2 0 0 1 10.6 7 6.4 6.4 0 1 0 17 14.2c-.07-.27-.14-.53-.2-.8z"/></svg>
+        <svg class="i-auto" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M12 4.6a7.4 7.4 0 0 1 0 14.8V4.6z"/></svg>
+        <span class="theme-lbl" id="themeLbl">Tema</span>
+      </button>
     <nav class="nav" aria-label="Navigazione principale">
       <a href="#/" data-nav="home">Classifica</a>
       <a href="#/nuovo" data-nav="audit">Nuovo audit</a>
       <a href="#/mensili" data-nav="monthly">Report mensili</a>
       <a href="#/impostazioni" data-nav="settings">Impostazioni</a>
-    </nav>
+    </nav></div>
   </div>
   <div class="statusline"><div class="statusline-in"><span id="saveStatus">I dati restano solo su questo dispositivo</span></div></div>
 </header>

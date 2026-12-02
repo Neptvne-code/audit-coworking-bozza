@@ -34,7 +34,8 @@ function defaultSettings() {
       effetti: { molto: 'idoneo', buona: 'idoneo', sviluppo: 'condizionato', bassa: 'non' },
       etichette: { idoneo: 'Idoneo', condizionato: 'Idoneo con interventi mirati', non: 'Non idoneo' }
     },
-    letterhead: { logo: 'orizzontale', stile: 'chiaro', footer: '', pagine: true, customLogo: null }
+    letterhead: { logo: 'orizzontale', stile: 'chiaro', footer: '', pagine: true, customLogo: null },
+    theme: 'chiaro'   // 'chiaro' | 'scuro' | 'auto'
   };
 }
 function mergeSettings(def, saved) {
@@ -54,6 +55,8 @@ function load() {
       const s = JSON.parse(raw);
       if (s && Array.isArray(s.audits)) store = { version: APP_VERSION, settings: mergeSettings(defaultSettings(), s.settings), audits: s.audits, lastBackup: s.lastBackup || null };
     }
+    // il tema è già applicato dallo script in <head>; allinea la preferenza salvata nel backup, se manca la chiave dedicata
+    try { if (!localStorage.getItem(THEME_KEY) && store.settings.theme) localStorage.setItem(THEME_KEY, store.settings.theme); } catch (e) { /* ignore */ }
   } catch (e) { storageOK = false; }
 }
 let saveTimer = null;
@@ -65,6 +68,60 @@ function saveNow() {
 }
 function scheduleSave() { setStatus('Salvataggio…'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 350); }
 window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
+
+/* ------------------------------------------------------------------ tema (chiaro / scuro / automatico) */
+const THEME_KEY = 'auditCoworking.theme';
+const THEME_OPTS = [
+  { v: 'chiaro', label: 'Chiaro', desc: 'Sfondo chiaro e testo scuro.' },
+  { v: 'scuro', label: 'Scuro', desc: 'Sfondo scuro e testo chiaro, più comodo di sera o in ambienti poco illuminati.' },
+  { v: 'auto', label: 'Automatico', desc: 'Segue il tema del sistema (chiaro o scuro).' }
+];
+function themePref() {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    if (t === 'chiaro' || t === 'scuro' || t === 'auto') return t;
+  } catch (e) { /* ignore */ }
+  const fromStore = store && store.settings && store.settings.theme;
+  if (fromStore === 'chiaro' || fromStore === 'scuro' || fromStore === 'auto') return fromStore;
+  return 'chiaro';
+}
+function effectiveTheme(pref) {
+  pref = pref || themePref();
+  if (pref === 'auto') return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'scuro' : 'chiaro';
+  return pref;
+}
+function applyTheme(pref) {
+  if (pref !== 'chiaro' && pref !== 'scuro' && pref !== 'auto') pref = 'chiaro';
+  const eff = effectiveTheme(pref);
+  const root = document.documentElement;
+  root.setAttribute('data-theme', eff);
+  root.setAttribute('data-theme-pref', pref);
+  root.style.colorScheme = eff === 'scuro' ? 'dark' : 'light';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = eff === 'scuro' ? '#16181c' : '#ffffff';
+  const btn = $('#themeBtn'), lbl = $('#themeLbl');
+  if (btn) {
+    const names = { chiaro: 'Chiaro', scuro: 'Scuro', auto: 'Automatico' };
+    const title = pref === 'auto' ? 'Tema: Automatico (ora ' + names[eff].toLowerCase() + '). Tocca per cambiare.' : 'Tema: ' + names[pref] + '. Tocca per cambiare.';
+    btn.title = title;
+    btn.setAttribute('aria-label', title);
+  }
+  if (lbl) lbl.textContent = pref === 'auto' ? 'Auto' : (pref === 'scuro' ? 'Scuro' : 'Chiaro');
+  $$('#themeOpts input[name=theme]').forEach(el => { el.checked = el.value === pref; });
+}
+function setTheme(pref) {
+  try { localStorage.setItem(THEME_KEY, pref); } catch (e) { /* ignore */ }
+  if (store && store.settings) { store.settings.theme = pref; scheduleSave(); }
+  applyTheme(pref);
+}
+function cycleTheme() {
+  const cur = themePref(), next = { chiaro: 'scuro', scuro: 'auto', auto: 'chiaro' }[cur] || 'chiaro';
+  setTheme(next);
+  const names = { chiaro: 'Tema chiaro', scuro: 'Tema scuro', auto: 'Tema automatico (segue il sistema)' };
+  toast(names[next]);
+}
+try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (themePref() === 'auto') applyTheme('auto'); }); } catch (e) { /* ignore */ }
+
 
 /* ------------------------------------------------------------------ settings helpers */
 const S = () => store.settings;
@@ -597,7 +654,7 @@ async function importJSON(data) {
       if (choice === 'replace') { s.requisiti = ds.requisiti.map(r => ({ id: String(r.id), text: r.text })); s.nextReq = +ds.nextReq || s.requisiti.length + 1; }
       else for (const r of ds.requisiti) if (!s.requisiti.some(q => q.id === r.id)) s.requisiti.push({ id: String(r.id), text: r.text });
     }
-    if (choice === 'replace') { const mg = mergeSettings(defaultSettings(), ds); s.idoneita = mg.idoneita; s.letterhead = mg.letterhead; if (ds.thresholds) Object.assign(s.thresholds, ds.thresholds); if (ds.adviceOv) s.adviceOv = ds.adviceOv; if (ds.tipOv) s.tipOv = ds.tipOv; if (ds.evaluator) s.evaluator = ds.evaluator; }
+    if (choice === 'replace') { const mg = mergeSettings(defaultSettings(), ds); s.idoneita = mg.idoneita; s.letterhead = mg.letterhead; if (mg.theme) { s.theme = mg.theme; try { localStorage.setItem(THEME_KEY, mg.theme); } catch (e) {} applyTheme(mg.theme); } if (ds.thresholds) Object.assign(s.thresholds, ds.thresholds); if (ds.adviceOv) s.adviceOv = ds.adviceOv; if (ds.tipOv) s.tipOv = ds.tipOv; if (ds.evaluator) s.evaluator = ds.evaluator; }
   }
   saveNow(); toast('Backup importato'); route();
 }
@@ -734,9 +791,15 @@ function viewSettings() {
   const num = v => v == null ? '' : v;
   app.innerHTML = `
     <h1>Impostazioni</h1>
-    <nav class="jumps small"><a href="#sez-idoneita" data-act="goto">Idoneità</a> · <a href="#sez-consigli" data-act="goto">Consigli</a> · <a href="#sez-pdf" data-act="goto">PDF e carta intestata</a> · <a href="#sez-dati" data-act="goto">Backup e dati</a></nav>
+    <nav class="jumps small"><a href="#sez-aspetto" data-act="goto">Aspetto</a> · <a href="#sez-idoneita" data-act="goto">Idoneità</a> · <a href="#sez-consigli" data-act="goto">Consigli</a> · <a href="#sez-pdf" data-act="goto">PDF e carta intestata</a> · <a href="#sez-dati" data-act="goto">Backup e dati</a></nav>
     <h2>Valutatore</h2>
     <div class="grid3"><div><label class="lbl" for="s-eval">Valutatore predefinito</label><input type="text" id="s-eval" value="${esc(s.evaluator)}"></div></div>
+
+    <h2 id="sez-aspetto">Aspetto</h2>
+    <p class="muted small">Scegli il tema dell'app. Il PDF su carta intestata resta sempre chiaro, come un documento stampato. Puoi cambiare tema anche dal pulsante in alto a destra.</p>
+    <div class="radios" id="themeOpts">
+      ${THEME_OPTS.map(o => `<label class="radio"><input type="radio" name="theme" value="${o.v}" ${themePref() === o.v ? 'checked' : ''}><span><b>${o.label}</b>${o.v === 'auto' ? ' <span class="muted">(segue il sistema)</span>' : ''}<br><span class="muted small">${o.desc}${o.v === 'auto' ? ' Ora è ' + (effectiveTheme('auto') === 'scuro' ? 'scuro' : 'chiaro') + '.' : ''}</span></span></label>`).join('')}
+    </div>
 
     <h2 id="sez-idoneita">Idoneità</h2>
     <p class="muted small">Qui decidi quando un centro è idoneo. Audit, classifica, report, PDF e CSV usano sempre queste regole, anche per gli audit già salvati.</p>
@@ -819,6 +882,7 @@ function viewSettings() {
   const bind = (sel, fn, ev = 'input') => $$(sel).forEach(el => el.addEventListener(ev, () => fn(el)));
   const upd = () => { $('#explain').innerHTML = explainIdoneita(); drawSim(); drawPrev(); };
   bind('#s-eval', el => { s.evaluator = el.value; scheduleSave(); });
+  bind('#themeOpts input[name=theme]', el => setTheme(el.value), 'change');
   // requisiti
   bind('[data-rq]', el => { const r = s.requisiti.find(x => x.id === el.dataset.rq); if (r) { r.text = el.value; scheduleSave(); } });
   $$('[data-rm]').forEach(b => b.addEventListener('click', async () => {
@@ -891,7 +955,7 @@ function viewSettings() {
   $('#imp').addEventListener('click', () => $('#importFile').click());
   $('#wipe').addEventListener('click', async () => {
     if (await confirmDlg('Cancellare tutti i dati?', 'Audit, requisiti e testi personalizzati verranno eliminati da questo dispositivo. Esporta prima un backup se ti serve.', 'Cancella tutto', true)) {
-      store = { version: APP_VERSION, settings: defaultSettings(), audits: [], lastBackup: null }; saveNow(); viewSettings(); toast('Dati cancellati');
+      store = { version: APP_VERSION, settings: defaultSettings(), audits: [], lastBackup: null }; try { localStorage.setItem(THEME_KEY, 'chiaro'); } catch (e) {} applyTheme('chiaro'); saveNow(); viewSettings(); toast('Dati cancellati');
     }
   });
   drawSim(); drawPrev();
@@ -991,8 +1055,14 @@ function viewMonthly(ymArg) {
 }
 
 /* ------------------------------------------------------------------ boot */
-Object.assign(AC, { S, store: () => store, compute, decide, band, BANDS, reportModel, logoSrc, pctTxt, fmtDate, fmtDateTime, fmtDateIT, esc, norm, CRIT, AREAS, critById, advice, tip, toast, findAudit, persist, refreshLive: a => refreshLive(a), currentAudit: () => currentAuditId && findAudit(currentAuditId), sampleAudit, monthlyCSV, monthlyData, download, warnings, trendHTML, dialog, todayISO, cid });
+Object.assign(AC, { S, store: () => store, themePref, effectiveTheme, setTheme, applyTheme, cycleTheme, compute, decide, band, BANDS, reportModel, logoSrc, pctTxt, fmtDate, fmtDateTime, fmtDateIT, esc, norm, CRIT, AREAS, critById, advice, tip, toast, findAudit, persist, refreshLive: a => refreshLive(a), currentAudit: () => currentAuditId && findAudit(currentAuditId), sampleAudit, monthlyCSV, monthlyData, download, warnings, trendHTML, dialog, todayISO, cid });
 window.__audit = AC; // utile per i test
-function boot() { load(); if (!location.hash) history.replaceState(null, '', '#/'); route(); }
+function boot() {
+  load();
+  applyTheme(themePref());
+  const tb = $('#themeBtn'); if (tb) tb.addEventListener('click', cycleTheme);
+  if (!location.hash) history.replaceState(null, '', '#/');
+  route();
+}
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
